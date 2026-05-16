@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment
+venv/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# IDE files
+.vscode/
+*.iml
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data and models (optional)
+# Uncomment to exclude large files from the repo
+# sentiment_lstm_model.keras
+# sentiment_lstm_model2.keras
+# tokenizer.pickle
+# Dataset-SA.csv
+# Balanced-MultiClass-Dataset.csv

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genetic-Fuzzy Sentiment Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --input-bg: #0d131f;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #06b6d4);
+            --positive-color: #10b981;
+            --negative-color: #ef4444;
+            --neutral-color: #eab308;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            color: var(--text-main);
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea::placeholder {
+            color: #4b5563;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analyze-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-container {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--input-bg);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sentiment-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sentiment-details {
+            flex-grow: 1;
+        }
+
+        .sentiment-label {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: capitalize;
+        }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <span class="badge">Soft Computing Project</span>
+            <h1>Genetic-Fuzzy Analyzer</h1>
+            <p>Enter a product review below. The system uses a Genetic Algorithm-optimized Fuzzy Inference System to determine the sentiment polarity.</p>
+        </div>
+
+        <div class="input-group">
+            <textarea id="textInput" placeholder="E.g., I absolutely love this new phone, the battery life is incredible!"></textarea>
+        </div>
+
+        <button id="analyzeBtn" class="analyze-btn">
+            <svg id="btnIcon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+            <div id="btnSpinner" class="spinner"></div>
+            <span id="btnText">Analyze Sentiment</span>
+        </button>
+
+        <div id="resultsContainer" class="results-container">
+            <div class="result-card">
+                <div id="sentimentIconBox" class="sentiment-icon">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="sentiment-details">
+                    <div id="sentimentLabel" class="sentiment-label">--</div>
+                    <div class="confidence-row">
+                        <span>Intensity / Confidence</span>
+                        <span id="confidenceLabel">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progressBar" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const textInput = document.getElementById('textInput');
+        const btnIcon = document.getElementById('btnIcon');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const btnText = document.getElementById('btnText');
+        
+        const resultsContainer = document.getElementById('resultsContainer');
+        const sentimentLabel = document.getElementById('sentimentLabel');
+        const confidenceLabel = document.getElementById('confidenceLabel');
+        const progressBar = document.getElementById('progressBar');
+        const sentimentIconBox = document.getElementById('sentimentIconBox');
+
+        analyzeBtn.addEventListener('click', async () => {
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            // 1. Set Loading State
+            analyzeBtn.disabled = true;
+            btnIcon.style.display = 'none';
+            btnSpinner.style.display = 'block';
+            btnText.textContent = 'Analyzing...';
+            resultsContainer.style.opacity = '0';
+
+            try {
+                // 2. Fetch Data from Flask backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                // Parse the JSON data returned from Python
+                const result = await response.json();
+
+                // 3. Update UI with REAL GA-Fuzzy Results
+                sentimentLabel.textContent = result.sentiment;
+                sentimentLabel.style.color = result.color;
+                
+                confidenceLabel.textContent = `${result.confidence}%`;
+                
+                // Animate progress bar and change colors
+                progressBar.style.width = `${result.confidence}%`;
+                progressBar.style.backgroundColor = result.color;
+
+                sentimentIconBox.style.background = `${result.color}1A`; // Adds 10% opacity hex
+                sentimentIconBox.querySelector('svg').style.stroke = result.color;
+
+                // Show Results cleanly
+                resultsContainer.classList.add('active');
+                
+                // Slight delay to allow CSS transitions to trigger smoothly
+                setTimeout(() => {
+                    resultsContainer.style.opacity = '1';
+                }, 50);
+
+            } catch (error) {
+                console.error('Error during prediction:', error);
+                alert("Failed to connect to the Genetic-Fuzzy model. Make sure your Flask app is running!");
+            } finally {
+                // 4. Restore Button State
+                analyzeBtn.disabled = false;
+                btnIcon.style.display = 'block';
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'Analyze Sentiment';
+            }
+        });
+    </script>
+</body>
+</html>

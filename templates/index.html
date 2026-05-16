@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Learning Sentiment Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --input-bg: #0d131f;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #06b6d4);
+            --positive-color: #10b981;
+            --negative-color: #ef4444;
+            --neutral-color: #eab308;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Background Blobs */
+        .background-blobs {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.5;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(59, 130, 246, 0.3);
+            top: 10%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(139, 92, 246, 0.3);
+            bottom: 20%;
+            right: 20%;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: rgba(6, 182, 212, 0.2);
+            top: 40%;
+            left: 60%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            text-align: center;
+            z-index: 1;
+        }
+
+        /* Header */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge svg {
+            width: 14px;
+            height: 14px;
+            fill: #60a5fa;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.5;
+        }
+
+        /* Card Setup */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Textarea Wrapper */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.8rem;
+            padding: 1rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .char-count {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Button */
+        button {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.8rem;
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        button svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Spinner Animation */
+        .spinner {
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.8rem;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+
+        .results.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sentiment-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-align: left;
+        }
+
+        .sentiment-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sentiment-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--positive-color);
+            stroke-width: 2;
+            fill: none;
+            transition: stroke 0.3s ease;
+        }
+
+        .sentiment-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sentiment-text h3 {
+            font-size: 1.2rem;
+            color: var(--positive-color);
+            transition: color 0.3s ease;
+        }
+
+        .sentiment-text span, .confidence-text span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .confidence-text {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .confidence-text h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--positive-color);
+            width: 0%;
+            border-radius: 3px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+        <div class="badge">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            Powered by LSTM Neural Network
+        </div>
+
+        <h1>Deep Learning<br>Sentiment Analyzer</h1>
+        <p class="subtitle">Type a product review below to see if the neural network can<br>understand the context and emotion.</p>
+
+        <div class="card">
+            <div class="input-wrapper">
+                <textarea id="review-input" placeholder="e.g., The shipping was very fast, but the product arrived completely broken..." spellcheck="false"></textarea>
+                <div class="char-count" id="char-count">0 chars</div>
+            </div>
+
+            <button id="analyze-btn">
+                <svg id="btn-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V7h-2v5H6v2h2v5h2v-5h2v-2z"/></svg>
+                <svg class="spinner" id="btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"></circle></svg>
+                <span id="btn-text">Analyze Sentiment</span>
+            </button>
+
+            <div class="results" id="results-container">
+                <div class="results-header">
+                    <div class="sentiment-info">
+                        <div class="sentiment-icon" id="sentiment-icon-box">
+                            <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                        </div>
+                        <div class="sentiment-text">
+                            <h3 id="sentiment-label">Positive</h3>
+                            <span>Sentiment Detected</span>
+                        </div>
+                    </div>
+                    <div class="confidence-text">
+                        <h3 id="confidence-label">0.0%</h3>
+                        <span>Confidence</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const input = document.getElementById('review-input');
+        const charCount = document.getElementById('char-count');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const btnText = document.getElementById('btn-text');
+        const btnIcon = document.getElementById('btn-icon');
+        const btnSpinner = document.getElementById('btn-spinner');
+        const resultsContainer = document.getElementById('results-container');
+        
+        // Result elements
+        const sentimentLabel = document.getElementById('sentiment-label');
+        const confidenceLabel = document.getElementById('confidence-label');
+        const progressBar = document.getElementById('progress-bar');
+        const sentimentIconBox = document.getElementById('sentiment-icon-box');
+
+        // Update character count
+        input.addEventListener('input', () => {
+            const length = input.value.length;
+            charCount.textContent = `${length} chars`;
+        });
+
+        // Handle button click - NOW WITH REAL AI BACKEND CONNECTION!
+        analyzeBtn.addEventListener('click', async () => {
+            const textToAnalyze = input.value.trim();
+            if (textToAnalyze === '') return;
+
+            // 1. Loading State (UI Update)
+            analyzeBtn.disabled = true;
+            btnIcon.style.display = 'none';
+            btnSpinner.style.display = 'block';
+            btnText.textContent = 'Analyzing...';
+            resultsContainer.style.opacity = '0.5';
+
+            try {
+                // 2. Fetch API Call to Python Flask Backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ review_text: textToAnalyze })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                // Parse the JSON data returned from Python
+                const result = await response.json();
+
+                // 3. Update UI with REAL AI Results
+                sentimentLabel.textContent = result.sentiment;
+                sentimentLabel.style.color = result.color;
+                
+                confidenceLabel.textContent = `${result.confidence}%`;
+                
+                // Animate progress bar and change colors
+                progressBar.style.width = `${result.confidence}%`;
+                progressBar.style.backgroundColor = result.color;
+
+                sentimentIconBox.style.background = `${result.color}1A`; // Adds 10% opacity hex
+                sentimentIconBox.querySelector('svg').style.stroke = result.color;
+
+                // Show Results cleanly
+                resultsContainer.classList.add('active');
+                resultsContainer.style.opacity = '1';
+
+            } catch (error) {
+                console.error('Error during prediction:', error);
+                alert("Failed to connect to the Deep Learning model. Make sure Flask is running!");
+            } finally {
+                // 4. Restore Button State
+                analyzeBtn.disabled = false;
+                btnIcon.style.display = 'block';
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'Analyze Sentiment';
+            }
+        });
+    </script>
+</body>
+</html>
