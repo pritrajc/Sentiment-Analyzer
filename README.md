@@ -1,5 +1,7 @@
 # Sentiment Analyzer
 
+![UI Screenshot](screenshot.png)
+
 A Flask-based sentiment analysis web app built with a lightweight genetic-fuzzy model and TextBlob. It classifies input text as Positive, Neutral, or Negative and returns a confidence score in a modern UI.
 
 ## Features
